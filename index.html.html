@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JohnLedger — Controle financeiro que você realmente usa</title>
+  <meta name="description" content="App de finanças pessoais leve, sem cadastro e sem assinatura. Um arquivo HTML, roda no seu navegador, seus dados ficam só com você." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50: #E1F5EE;
+      --green-100: #9FE1CB;
+      --green-400: #1D9E75;
+      --green-600: #0F6E56;
+      --green-800: #085041;
+      --gray-50: #F8F8F6;
+      --gray-100: #EBEBEA;
+      --gray-200: #D3D1C7;
+      --gray-400: #888780;
+      --gray-800: #2C2C2A;
+      --red-400: #E24B4A;
+      --blue-400: #378ADD;
+      --amber-400: #EF9F27;
+      --text: #1A1A18;
+      --text-muted: #5C5C58;
+      --text-faint: #888780;
+      --bg: #FFFFFF;
+      --bg-alt: #F8F8F6;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.14);
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--green-600);
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--gray-400); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-400);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--green-600); }
+
+    /* HERO */
+    .hero {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-50);
+      color: var(--green-600);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 1.75rem;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--green-400);
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-400);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 15px 36px;
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--green-600); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .hero-note {
+      font-size: 13px;
+      color: var(--text-faint);
+    }
+
+    /* MOCKUP */
+    .mockup-wrap {
+      max-width: 700px;
+      margin: 3rem auto 0;
+      padding: 0 1.5rem;
+    }
+    .mockup-shell {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+    }
+    .mockup-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #FF6058; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28CA41; }
+    .mockup-titlebar-label {
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text-faint);
+    }
+    .mockup-content {
+      background: #1C1C1A;
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .mockup-month {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #9F9F9A;
+    }
+    .mockup-logo-sm {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--green-400);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .kpi-card {
+      background: #282825;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi-label {
+      font-size: 10px;
+      color: #7A7A75;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 17px;
+      font-weight: 500;
+    }
+    .kv-green { color: #1D9E75; }
+    .kv-red { color: #E24B4A; }
+    .kv-white { color: #E8E8E4; }
+    .mockup-section-label {
+      font-size: 10px;
+      color: #7A7A75;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cat-name { font-size: 12px; color: #C0C0BA; flex: 0 0 80px; }
+    .cat-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: #333330;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .cat-bar-fill { height: 100%; border-radius: 3px; }
+    .cat-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #7A7A75;
+      flex: 0 0 60px;
+      text-align: right;
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 1rem;
+    }
+    .badge-pill {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid;
+    }
+    .bp-green { color: #1D9E75; border-color: #1D9E7540; background: #1D9E7510; }
+    .bp-blue { color: #378ADD; border-color: #378ADD40; background: #378ADD10; }
+    .bp-amber { color: #EF9F27; border-color: #EF9F2740; background: #EF9F2710; }
+
+    /* DIVIDER */
+    .section-divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* FEATURES */
+    .section { padding: 4rem 2rem; max-width: 780px; margin: 0 auto; }
+    .section-eyebrow {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--green-400);
+      text-align: center;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .section-sub {
+      font-size: 16px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 2.5rem;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .feat-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      background: var(--bg);
+      transition: border-color 0.15s;
+    }
+    .feat-card:hover { border-color: var(--border-strong); }
+    .feat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      background: var(--green-50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-size: 18px;
+      color: var(--green-600);
+    }
+    .feat-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .feat-card p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+
+    /* HOW IT WORKS */
+    .steps-wrap { display: flex; flex-direction: column; gap: 1px; }
+    .step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .step-content h3 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .step-content p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+    /* PRICING */
+    .pricing-card {
+      max-width: 420px;
+      margin: 0 auto;
+      border: 1.5px solid var(--green-400);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-tag {
+      position: absolute;
+      top: 18px;
+      right: -26px;
+      background: var(--green-400);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 36px;
+      transform: rotate(35deg);
+      letter-spacing: 0.05em;
+    }
+    .pricing-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .pricing-price {
+      font-size: 52px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--green-600);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pricing-price sup {
+      font-size: 22px;
+      vertical-align: super;
+      letter-spacing: 0;
+    }
+    .pricing-once {
+      font-size: 13px;
+      color: var(--text-faint);
+      margin-bottom: 2rem;
+    }
+    .pricing-list {
+      list-style: none;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    .pricing-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pricing-list li:last-child { border-bottom: none; }
+    .pricing-list li svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--green-400);
+    }
+    .btn-pricing {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--green-400);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+      width: 100%;
+    }
+    .btn-pricing:hover { background: var(--green-600); transform: translateY(-1px); }
+    .pricing-guarantee {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* FAQ */
+    .faq-list { max-width: 580px; margin: 0 auto; }
+    details {
+      border-bottom: 1px solid var(--border);
+    }
+    details summary {
+      padding: 1.1rem 0;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after {
+      content: '+';
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+    details p {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 0 0 1.1rem;
+      line-height: 1.7;
+    }
+
+    /* FOOTER CTA */
+    .footer-cta {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .footer-cta h2 {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .footer-cta p {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+    .footer-bottom {
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-faint);
+      border-top: 1px solid var(--border);
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .nav-logo span { display: none; }
+      .hero { padding: 3rem 1.25rem 2rem; }
+      .section { padding: 3rem 1.25rem; }
+      .kpi-row { grid-template-columns: repeat(3, 1fr); }
+      .kpi-val { font-size: 13px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .pricing-card { padding: 1.75rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">john<span>.</span>ledger</span>
+  <a href="SEU_LINK_KIWIFY_AQUI" class="nav-cta">Comprar</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="#0F6E56" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    100% no seu navegador · sem cadastro
+  </div>
+  <h1>Controle financeiro que você <em>realmente usa</em></h1>
+  <p class="hero-sub">Um arquivo HTML. Sem servidor, sem login, sem mensalidade. Seus dados ficam só no seu computador.</p>
+  <div class="hero-actions">
+    <a href="SEU_LINK_KIWIFY_AQUI" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Quero o JohnLedger
+    </a>
+    <span class="hero-note">Pagamento único · Acesso imediato · Garantia de 7 dias</span>
+  </div>
+</section>
+
+<!-- MOCKUP -->
+<div class="mockup-wrap">
+  <div class="mockup-shell">
+    <div class="mockup-titlebar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="mockup-titlebar-label">johnledger.html</span>
+    </div>
+    <div class="mockup-content">
+      <div class="mockup-header">
+        <span class="mockup-logo-sm">john.ledger</span>
+        <span class="mockup-month">junho 2025</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Entradas</div>
+          <div class="kpi-val kv-green">R$ 4.800</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saídas</div>
+          <div class="kpi-val kv-red">R$ 3.120</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saldo</div>
+          <div class="kpi-val kv-white">R$ 1.680</div>
+        </div>
+      </div>
+      <div class="mockup-section-label">Por categoria</div>
+      <div class="cat-row">
+        <span class="cat-name">Alimentação</span>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:72%;background:#1D9E75"></div></div>
+        <span class="cat-val">R$ 890</span>
+      </div>
+      <div class="cat-row">
+        <span class="cat-name">Moradia</span>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:55%;background:#378ADD"></div></div>
+        <span class="cat-val">R$ 680</span>
+      </div>
+      <div class="cat-row">
+        <span class="cat-name">Transporte</span>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:30%;background:#EF9F27"></div></div>
+        <span class="cat-val">R$ 370</span>
+      </div>
+      <div class="cat-row">
+        <span class="cat-name">Lazer</span>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:18%;background:#D4537E"></div></div>
+        <span class="cat-val">R$ 220</span>
+      </div>
+      <div class="badge-row">
+        <span class="badge-pill bp-green">Pix</span>
+        <span class="badge-pill bp-blue">Cartão crédito</span>
+        <span class="badge-pill bp-amber">Débito</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="height: 4rem;"></div>
+<hr class="section-divider" />
+
+<!-- FEATURES -->
+<section class="section">
+  <p class="section-eyebrow">Funcionalidades</p>
+  <h2 class="section-title">Tudo que você precisa, nada que atrapalha</h2>
+  <p class="section-sub">Sem servidor, sem login, sem mensalidade — só o que importa.</p>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h3>Lançamentos rápidos</h3>
+      <p>Adicione entradas e saídas em segundos com categorias e tags de pagamento (Pix, cartão, débito).</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <h3>Gráficos por categoria</h3>
+      <p>Visualize seus gastos com gráficos de barras, pizza e radar — tudo gerado automaticamente.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      </div>
+      <h3>Comparação de meses</h3>
+      <p>Compare dois meses lado a lado com gráficos agrupados e tabela de diferenças por categoria.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <h3>Insights automáticos</h3>
+      <p>O app analisa seus padrões e gera comentários textuais sobre suas finanças do mês.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <h3>Calculadora integrada</h3>
+      <p>Widget de calculadora flutuante e arrastável, sempre disponível sem sair do app.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <h3>Privacidade total</h3>
+      <p>Seus dados ficam armazenados apenas no seu navegador. Nenhum servidor recebe nada.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <p class="section-eyebrow">Como funciona</p>
+  <h2 class="section-title">Simples do começo ao fim</h2>
+  <p class="section-sub" style="margin-bottom: 2rem;">Sem instalação, sem conta, sem complicação.</p>
+  <div class="steps-wrap">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Compre e receba o arquivo</h3>
+        <p>Após o pagamento, você recebe um único arquivo <code style="font-family:'DM Mono',monospace;font-size:13px;background:var(--bg-alt);padding:2px 6px;border-radius:4px">.html</code> por e-mail. Sem instalação.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Abra no navegador</h3>
+        <p>Clique duas vezes no arquivo e ele abre no Chrome, Firefox, Edge — qualquer navegador moderno, no computador ou no celular.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Comece a registrar</h3>
+        <p>Adicione seus gastos e entradas. Os dados são salvos automaticamente no próprio navegador, sem precisar de internet.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Veja seus padrões</h3>
+        <p>Acesse gráficos, compare meses e leia os insights automáticos — tudo em tempo real, sem espera.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- PRICING -->
+<section class="section">
+  <p class="section-eyebrow">Preço</p>
+  <h2 class="section-title">Pague uma vez, use para sempre</h2>
+  <p class="section-sub">Sem assinatura mensal, sem surpresas.</p>
+  <div class="pricing-card">
+    <div class="pricing-tag">oferta</div>
+    <div class="pricing-name">JohnLedger</div>
+    <div class="pricing-price"><sup>R$</sup>XX</div>
+    <div class="pricing-once">pagamento único · sem renovação</div>
+    <ul class="pricing-list">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        App completo em arquivo HTML único
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Funciona offline, sem internet
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Gráficos, comparações e insights
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Calculadora integrada
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Atualizações futuras inclusas
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Suporte por e-mail
+      </li>
+    </ul>
+    <a href="SEU_LINK_KIWIFY_AQUI" class="btn-pricing">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Comprar agora
+    </a>
+    <p class="pricing-guarantee">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Garantia de reembolso em 7 dias
+    </p>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- FAQ -->
+<section class="section">
+  <p class="section-eyebrow">Dúvidas</p>
+  <h2 class="section-title">Perguntas frequentes</h2>
+  <p class="section-sub" style="margin-bottom: 2rem;"></p>
+  <div class="faq-list">
+    <details>
+      <summary>Como recebo o app após a compra?</summary>
+      <p>Assim que o pagamento for confirmado, você recebe um e-mail com o arquivo HTML em anexo. É só baixar e abrir no navegador.</p>
+    </details>
+    <details>
+      <summary>Precisa de internet para usar?</summary>
+      <p>Não. Depois de baixar o arquivo, o JohnLedger funciona 100% offline. Sua conexão só é necessária no momento do download.</p>
+    </details>
+    <details>
+      <summary>Meus dados ficam salvos entre sessões?</summary>
+      <p>Sim. Os dados são salvos automaticamente no armazenamento local do seu navegador. Enquanto você usar o mesmo navegador no mesmo dispositivo, tudo fica lá.</p>
+    </details>
+    <details>
+      <summary>Funciona no celular?</summary>
+      <p>Sim, o app tem layout responsivo e funciona no navegador do celular normalmente.</p>
+    </details>
+    <details>
+      <summary>Posso usar em mais de um computador?</summary>
+      <p>Sim, o arquivo pode ser aberto em quantos dispositivos quiser. Os dados de cada dispositivo ficam salvos separadamente.</p>
+    </details>
+    <details>
+      <summary>Tem como fazer backup dos dados?</summary>
+      <p>Sim, o app permite exportar seus dados a qualquer momento para um arquivo de backup.</p>
+    </details>
+  </div>
+</section>
+
+<!-- FOOTER CTA -->
+<section class="footer-cta">
+  <h2>Pronto para ter controle das suas finanças?</h2>
+  <p>Um arquivo. Sem mensalidade. Seus dados só com você.</p>
+  <a href="SEU_LINK_KIWIFY_AQUI" class="btn-primary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    Quero o JohnLedger
+  </a>
+</section>
+
+<footer class="footer-bottom">
+  © 2025 JohnLedger · Feito com cuidado
+</footer>
+
+</body>
+</html>
